@@ -54,6 +54,12 @@ Sum redness, thickness and scaling graded 0–4 each. Area grades 0–6 correspo
 
 [Psoriasis and dyslipidemia.](https://pmc.ncbi.nlm.nih.gov/articles/PMC4384866/) · Table 1 and accompanying PASI equation
 
+### PASI improvement
+
+20 baseline and 5 at follow-up give (20 − 5) × 100 / 20 = 75% improvement.
+
+[Source](https://pubmed.ncbi.nlm.nih.gov/30130616/)
+
 ## Scope of verification
 
 Example arithmetic and browser behavior are software checks. Clinical performance, usability with practicing physicians and effects on patient outcomes have not been established for this implementation.

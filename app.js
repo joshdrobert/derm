@@ -23,7 +23,7 @@ function calculate(){
  const nums=[];let error='',missing=0
  current.fields.forEach(([label,min,max],i)=>{
   const rawValue=raw(i).trim().replace('−','-'),x=Number(rawValue)
-  const invalid=rawValue!==''&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(rawValue)||!Number.isFinite(x)||x<min||x>max||(label.endsWith('(integer)')&&!Number.isInteger(x)))
+  const invalid=rawValue!==''&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(rawValue)||!Number.isFinite(x)||x<min||x>max||(label.endsWith('(integer)')&&(!Number.isInteger(x)||!/^[0-9]+(?:[.]0+)?$/.test(rawValue))))
   $('v'+i)?.setAttribute('aria-invalid',String(invalid))
   if(invalid&&!error)error=label.replace(' (integer)','')+' requires '+(label.endsWith('(integer)')?'a whole number':'a value')+' from '+min+' to '+max+'.'
   if(rawValue==='')missing++
@@ -53,7 +53,7 @@ function show(idx,carry){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('work').animate([{opacity:.98,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:240})
 }
 function route(){
- const id=Math.max(0,models.findIndex(m=>'#'+m.slug===location.hash))
+ const id=Number(document.body.dataset.toolIndex)
  const carry=transfer?.id===id&&transfer?.selected?transfer:null;show(id,carry)
 }
 $('pair').onclick=()=>{if(transfer){transfer.selected=true;location.hash=models[transfer.id].slug}}
@@ -62,7 +62,7 @@ $('clear').onclick=()=>{show(active);$('fields').querySelector('input,select')?.
 $('fields').oninput=()=>{calculate()}
 $('copy').onclick=async()=>{
  if(last===null)return
- const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+'\n'+current.url
+ const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+($('checks').textContent?'\n'+$('checks').textContent:'')+'\n'+current.url
  try{await navigator.clipboard.writeText(text);if(v===version)$('copy').textContent='Copied'}catch{if(v===version){const range=document.createRange();range.selectNodeContents($('readout'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Select and copy'}}
 }
 addEventListener('hashchange',()=>{route();$('title').focus({preventScroll:true});if(innerWidth<761)$('work').scrollIntoView({block:'start'})})
@@ -88,7 +88,7 @@ function explain([a,b,c,d,e,f,g,h],r){
  case 'IHS4':body=split([a,2*b,4*c],['Nodule points','Abscess points','Tunnel points']);break
  case 'SALT score':body=split([.4*a,.18*b,.18*c,.24*d],['Top','Right','Left','Back']);break
  case 'SCORAD':body=split([a/5,3.5*b,c+d],['Extent','Intensity','Symptoms']);break
- case 'PASI':body=split([.1*a*b,.2*c*d,.3*e*f,.4*g*h],['Head','Arms','Trunk','Legs']);break
+ case 'PASI improvement':body=facts(['PASI point change',fmt(a-b)],['Current score',fmt(b)]);break;case 'PASI':body=split([.1*a*b,.2*c*d,.3*e*f,.4*g*h],['Head','Arms','Trunk','Legs']);break
  }
  box.innerHTML=body
 }
