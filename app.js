@@ -124,6 +124,14 @@ function crosscheck(x){
  }
  return ''
 }
+function hsEndpoints(a,b,c,d,e,f){
+ const before=b+2*a+4*c,after=e+2*d+4*f
+ const missed=[]
+ if(2*(d+e)>a+b)missed.push('AN reduction below 50%')
+ if(d>a)missed.push('abscess count increased')
+ if(f>c)missed.push('draining tunnel count increased')
+ return {before,after,hiscr:!missed.length,weighted:100*after<=45*before,missed}
+}
 function details(x,r){
  const [a,b,c,d,e,f]=x
  const num=v=>Number(v.toPrecision(6)).toString()
@@ -136,7 +144,11 @@ function details(x,r){
  rows.push([names[i].replace(' signs total','').replace(' area',''),num(x[i]*x[i+1]*weight)])
  }
  break
- case 'hiscr':rows=[['Baseline lesions',a+b],['Current lesions',d+e],['HiSCR',2*(d+e)<=a+b&&d<=a&&f<=c?'Met':'Not met']];break
+ case 'hiscr':{
+ const hs=hsEndpoints(...x)
+ rows=[['Abscesses + nodules',(a+b)+' → '+(d+e)],['HiSCR',hs.hiscr?'Met':'Not met'],['IHS4',hs.before+' → '+hs.after],['IHS4-55',hs.weighted?'Met':'Not met']]
+ break
+ }
  case 'tst':rows=[['Sleep hours',num(a/60)],['Numerator',b]];break
  case 'ratio':rows=[[names[0].replace('sleep','AHI'),num(60*b/a)+'/h'],[names[2].replace('sleep','AHI'),num(60*d/c)+'/h']];break
  case 'clock':rows=[['Time difference',Math.floor(r/60)+' h '+r%60+' min']];break
@@ -161,6 +173,13 @@ function details(x,r){
  default:rows=x.map((v,i)=>[names[i],v])
  }}
  $('breakdown').replaceChildren()
+ if(current.slug==='hiscr'){
+  const ref=document.createElement('a')
+  ref.href='https://doi.org/10.1111/jdv.20472'
+  ref.textContent='IHS4-55 · ≥55% drop in weighted score ↗'
+  ref.style.cssText='display:block;color:inherit;margin:12px 0;font-size:14px'
+  $('breakdown').append(ref)
+ }
  rows.forEach(([name,val])=>{const div=document.createElement('div'),label=document.createElement('span'),amount=document.createElement('b');div.className='fact';label.textContent=name;amount.textContent=val;div.append(label,amount);$('breakdown').append(div)})
 }
 function hasSleep(i){return i<=4||[5,6,7,13].includes(i)}
